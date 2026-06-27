@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Recepción Bodega — Déjà Vu</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#EFEFEF;color:#1a1a1a;padding-bottom:48px}
+.hdr{background:#1A5276;padding:14px 16px 10px}
+.hdr-r{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:50%;background:#D4AC0D;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#1A5276;flex-shrink:0}
+.hdr h1{font-size:15px;font-weight:700;color:#fff}
+.hdr-s{font-size:11px;color:rgba(255,255,255,.6);margin-top:1px}
+.fecha{margin-top:7px;font-size:12px;color:rgba(255,255,255,.7)}
+.fecha b{color:#D4AC0D}
+.card{background:#fff;border-radius:12px;margin:12px;padding:16px;box-shadow:0 1px 5px rgba(0,0,0,.07)}
+.sec{font-size:11px;font-weight:700;color:#1A5276;text-transform:uppercase;letter-spacing:.5px;padding-bottom:8px;border-bottom:2px solid #D4AC0D;margin-bottom:13px}
+.lbl{display:block;font-size:11px;font-weight:600;color:#777;text-transform:uppercase;letter-spacing:.3px;margin-bottom:5px}
+.fld{margin-bottom:12px}
+select,input{width:100%;padding:12px 13px;border:1.5px solid #ddd;border-radius:8px;font-size:15px;font-family:inherit;color:#1a1a1a;background:#fff;-webkit-appearance:none;outline:none}
+select:focus,input:focus{border-color:#1A5276;box-shadow:0 0 0 3px rgba(26,82,118,.1)}
+/* despacho info box */
+.dbox{padding:12px 14px;background:#EAF4FB;border-radius:8px;border-left:3px solid #1A5276;margin-bottom:4px}
+.dbox-id{font-size:13px;font-weight:700;color:#1A5276}
+.dbox-det{font-size:12px;color:#555;margin-top:3px}
+.dbox-prods{margin-top:8px}
+.dp-item{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #d5e8f5;font-size:13px}
+.dp-item:last-child{border-bottom:none}
+.dp-nom{font-weight:500;flex:1}
+.dp-cant{font-weight:700;color:#1A5276;margin-left:8px;white-space:nowrap}
+/* product box selected */
+.pbox{display:none;padding:10px 12px;background:#FEF9E7;border-radius:8px;border-left:3px solid #D4AC0D;margin-bottom:12px}
+.pbox.on{display:block}
+.pnom{font-size:14px;font-weight:600}
+.pdet{font-size:12px;color:#666;margin-top:3px}
+.tag{display:inline-block;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:700;margin-right:4px}
+.t1{background:#EAF4FB;color:#1a5f8a}.t2{background:#E9F7EF;color:#1a6b37}.td{background:#F5EEF8;color:#6c3483}
+/* search */
+.srch{padding:12px 13px 12px 36px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23bbb' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat 11px center}
+.plist{display:none;border:1.5px solid #e0e0e0;border-radius:8px;margin-top:4px;max-height:180px;overflow-y:auto;background:#fff}
+.plist.on{display:block}
+.pi{padding:11px 13px;border-bottom:1px solid #f5f5f5;cursor:pointer}
+.pi:last-child{border-bottom:none}
+.pi:active{background:#FEF9E7}
+.pi-n{font-size:14px;font-weight:500}
+.pi-d{font-size:11px;color:#888;margin-top:2px}
+.nores{padding:14px;text-align:center;color:#bbb;font-size:13px}
+/* qty rows */
+.qty2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.qty2-item{}
+.qty2-item .lbl{font-size:10px}
+.qrow{display:flex;align-items:center;gap:6px}
+.qbtn{width:40px;height:40px;border-radius:8px;border:1.5px solid #ddd;background:#f5f5f5;font-size:22px;font-weight:300;color:#444;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.qbtn:active{background:#e5e5e5}
+.qnum{flex:1;text-align:center;font-size:20px;font-weight:700;padding:8px 0;border:1.5px solid #ddd;border-radius:8px}
+.qnum.recv{color:#1A5276}
+.qnum.devl{color:#C0392B}
+/* motivo devolucion */
+.motivos{display:none;margin-top:8px}
+.motivos.on{display:block}
+.mot-opt{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;border:1.5px solid #eee;margin-bottom:6px;cursor:pointer;font-size:13px}
+.mot-opt input[type=checkbox]{width:18px;height:18px;flex-shrink:0;accent-color:#C0392B}
+/* btn agregar */
+.btn-add{width:100%;padding:13px;background:#1A5276;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;margin-top:6px;touch-action:manipulation}
+.btn-add:active{background:#154360}
+/* items list */
+.lhdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.badge{background:#1A5276;color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px}
+.empty{text-align:center;padding:22px 0;color:#bbb;font-size:13px}
+.item{display:flex;align-items:flex-start;gap:8px;padding:10px;border-radius:8px;background:#f8f8f8;margin-bottom:7px}
+.iinfo{flex:1;min-width:0}
+.inom{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.idet{font-size:11px;color:#888;margin-top:2px}
+.icants{display:flex;gap:8px;margin-top:5px}
+.icant{font-size:12px;padding:3px 8px;border-radius:6px;font-weight:600}
+.ic-recv{background:#EAF4FB;color:#1A5276}
+.ic-devl{background:#FDEDEC;color:#C0392B}
+.rm{background:none;border:none;color:#ccc;font-size:20px;cursor:pointer;padding:4px;flex-shrink:0;touch-action:manipulation}
+.rm:active{color:#C0392B}
+/* resumen */
+.rrow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f0f0f0;font-size:13px}
+.rrow:last-child{border-bottom:none}
+.rl{color:#888}.rv{font-weight:600}
+.btn-send{width:100%;padding:15px;background:#27AE60;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;margin-top:6px;touch-action:manipulation}
+.btn-send:active{background:#1E8449}
+.btn-send:disabled{background:#A9DFBF;cursor:not-allowed}
+/* success */
+.suc{display:none;text-align:center;padding:36px 16px}
+.suc.on{display:block}
+.sico{font-size:52px;margin-bottom:10px}
+.suc h2{font-size:19px;color:#1E8449;margin-bottom:8px}
+.suc p{font-size:13px;color:#666;line-height:1.6;margin-bottom:20px}
+.btn-new{padding:12px 28px;background:#1A5276;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation}
+/* overlay */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.ov.on{display:flex}
+.spin{width:40px;height:40px;border:4px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ov-txt{color:#fff;font-size:14px;font-weight:600}
+.tst{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:22px;font-size:13px;font-weight:500;opacity:0;transition:opacity .2s;white-space:nowrap;z-index:200;pointer-events:none}
+.tst.on{opacity:1}
+.tst.ok{background:#1E8449}.tst.er{background:#9B2218}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="ov" id="ov"><div class="spin"></div><div class="ov-txt">Registrando...</div></div>
+<div class="tst" id="tst"></div>
+
+<div class="hdr">
+  <div class="hdr-r"><div class="logo">BDV</div>
+  <div><h1>Recepción en Bodega</h1><div class="hdr-s">Sala de Ventas — Panadería Déjà Vu</div></div></div>
+  <div class="fecha">Hoy: <b id="fhdr"></b></div>
+</div>
+
+<div id="main-frm">
+
+  <!-- PASO 1: datos del receptor -->
+  <div class="card">
+    <div class="sec">Datos de la recepción</div>
+    <div class="fld"><label class="lbl">Encargado que recibe</label>
+      <input type="text" id="enc" placeholder="Nombre del encargado" autocomplete="off"></div>
+    <div class="fld"><label class="lbl">Nombre del motorista</label>
+      <input type="text" id="motorista" placeholder="Nombre del motorista" autocomplete="off"></div>
+    <div class="fld"><label class="lbl">ID del despacho que llega</label>
+      <input type="text" id="desp-id" placeholder="Ej: DSP-20260626-001"
+        autocomplete="off" autocapitalize="characters" style="font-family:monospace;letter-spacing:1px"
+        oninput="this.value=this.value.toUpperCase()"></div>
+    <div id="dbox-wrap"></div>
+    <button style="width:100%;padding:11px;background:#1A5276;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;touch-action:manipulation" onclick="buscarDespacho()">🔍 Buscar despacho</button>
+  </div>
+
+  <!-- PASO 2: registrar productos recibidos -->
+  <div class="card" id="sec-productos" style="display:none">
+    <div class="sec">Registrar recepción por producto</div>
+
+    <div class="pbox" id="pbox">
+      <div class="pnom" id="pnom"></div>
+      <div class="pdet" id="pdet"></div>
+    </div>
+
+    <div class="fld">
+      <label class="lbl">Buscar producto</label>
+      <input type="text" class="srch" id="inp-srch"
+        placeholder="Escribe nombre..."
+        autocomplete="off" autocorrect="off" spellcheck="false"
+        oninput="onBuscar(this.value)">
+      <div class="plist" id="plist"></div>
+    </div>
+
+    <div class="qty2">
+      <div class="qty2-item">
+        <label class="lbl">✅ Empaques recibidos</label>
+        <div class="qrow">
+          <button class="qbtn" ontouchstart="startRep('recv',-1,event)" ontouchend="stopRep()"
+            onmousedown="startRep('recv',-1,event)" onmouseup="stopRep()" onmouseleave="stopRep()">−</button>
+          <input type="number" class="qnum recv" id="qty-recv" value="0" min="0" inputmode="numeric"
+            onchange="fixQty('recv')">
+          <button class="qbtn" ontouchstart="startRep('recv',1,event)" ontouchend="stopRep()"
+            onmousedown="startRep('recv',1,event)" onmouseup="stopRep()" onmouseleave="stopRep()">+</button>
+        </div>
+      </div>
+      <div class="qty2-item">
+        <label class="lbl">🔴 Empaques devueltos</label>
+        <div class="qrow">
+          <button class="qbtn" ontouchstart="startRep('devl',-1,event)" ontouchend="stopRep()"
+            onmousedown="startRep('devl',-1,event)" onmouseup="stopRep()" onmouseleave="stopRep()">−</button>
+          <input type="number" class="qnum devl" id="qty-devl" value="0" min="0" inputmode="numeric"
+            onchange="fixQty('devl');toggleMotivos()">
+          <button class="qbtn" ontouchstart="startRep('devl',1,event)" ontouchend="stopRep()"
+            onmousedown="startRep('devl',1,event)" onmouseup="stopRep()" onmouseleave="stopRep()">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="motivos" id="motivos">
+      <label class="lbl">Motivo de devolución</label>
+      <div class="mot-opt"><input type="checkbox" id="m1"><label for="m1">Producto dañado / roto</label></div>
+      <div class="mot-opt"><input type="checkbox" id="m2"><label for="m2">Problema de calidad</label></div>
+      <div class="mot-opt"><input type="checkbox" id="m3"><label for="m3">Producto incompleto</label></div>
+      <div class="mot-opt"><input type="checkbox" id="m4"><label for="m4">Producto incorrecto</label></div>
+      <div class="mot-opt"><input type="checkbox" id="m5"><label for="m5">Otro</label></div>
+    </div>
+
+    <div class="fld" style="margin-top:8px"><label class="lbl">Observación (opcional)</label>
+      <input type="text" id="obs" placeholder="Ej: 2 bandejas con producto aplastado" autocomplete="off"></div>
+
+    <button class="btn-add" onclick="agregarItem()">+ Agregar a la recepción</button>
+  </div>
+
+  <!-- Lista -->
+  <div class="card" id="sec-lista" style="display:none">
+    <div class="lhdr">
+      <div class="sec" style="margin:0;border:none;padding:0">Productos registrados</div>
+      <span class="badge" id="cnt">0</span>
+    </div>
+    <div id="lista"><div class="empty">Aún no hay productos.</div></div>
+  </div>
+
+  <!-- Resumen -->
+  <div class="card hide" id="resumen">
+    <div class="sec">Resumen de recepción</div>
+    <div class="rrow"><span class="rl">ID Despacho</span><span class="rv" id="r-id">—</span></div>
+    <div class="rrow"><span class="rl">Productos distintos</span><span class="rv" id="r-p">0</span></div>
+    <div class="rrow"><span class="rl">Total empaques recibidos</span><span class="rv" id="r-recv">0</span></div>
+    <div class="rrow"><span class="rl">Total empaques devueltos</span><span class="rv" id="r-devl">0</span></div>
+    <div class="rrow"><span class="rl">Encargado</span><span class="rv" id="r-enc">—</span></div>
+    <div class="rrow"><span class="rl">Motorista</span><span class="rv" id="r-mot">—</span></div>
+    <br>
+    <button class="btn-send" id="btn-send" onclick="enviar()">✅ Confirmar recepción</button>
+  </div>
+
+</div>
+
+<div class="card suc" id="ok-card">
+  <div class="sico">✅</div>
+  <h2>¡Recepción registrada!</h2>
+  <p id="ok-msg"></p>
+  <button class="btn-new" onclick="nuevoRegistro()">Registrar otra recepción</button>
+</div>
+
+<script>
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyA-lL5i7x22gFyExW3_9yaoAE8pzOOrWDxbkkmL8o6D7JGc2Mu6ArWNbm9twf3t-g/exec";
+var CAT = [{"n": "Alemana Fruta", "f": "Pan Batido / Alemanas", "p": "Planta 1"}, {"n": "Alemana Leche", "f": "Pan Batido / Alemanas", "p": "Planta 1"}, {"n": "Alemana Mixta", "f": "Pan Batido / Alemanas", "p": "Planta 1"}, {"n": "Alfajor Blanco", "f": "Galletas / Alfajores", "p": "Planta 2"}, {"n": "Alfajor Coco", "f": "Galletas / Alfajores", "p": "Planta 2"}, {"n": "Alfajor Mixto", "f": "Galletas / Alfajores", "p": "Planta 2"}, {"n": "Almendrada", "f": "Galletas / Especiales", "p": "Planta 1"}, {"n": "Salpor de Almidón", "f": "Galletas / Salpores", "p": "Planta 1"}, {"n": "Salpor de Arroz", "f": "Galletas / Salpores", "p": "Planta 1"}, {"n": "Azucarada Danesa", "f": "Pan Dulce", "p": "Distribución"}, {"n": "Bebesito: Pichardin Triangulo y Pastelito", "f": "Galletas / Especiales", "p": "Planta 2"}, {"n": "Biscocho de Levadura", "f": "Tradicional / Levadura", "p": "Planta 2"}, {"n": "Brazo Gitano", "f": "Pan Batido / Torta", "p": "Planta 1"}, {"n": "Cachito Simple", "f": "Pan Salado / Levadura", "p": "Planta 1"}, {"n": "Quequito Choco Pixie", "f": "Pan Batido / Magdalenas", "p": "Planta 1"}, {"n": "Quequito Almendra", "f": "Pan Batido / Magdalenas", "p": "Planta 1"}, {"n": "Quequito Chispa Chocolate", "f": "Pan Batido / Magdalenas", "p": "Planta 1"}, {"n": "Quequito Coco", "f": "Pan Batido / Magdalenas", "p": "Planta 1"}, {"n": "Quequito Fruta", "f": "Pan Batido / Magdalenas", "p": "Planta 1"}, {"n": "Canasta", "f": "Galletas / Especiales", "p": "Planta 2"}, {"n": "Carcañal", "f": "Galletas / Especiales", "p": "Planta 2"}, {"n": "Carita", "f": "Galletas / Especiales", "p": "Planta 2"}, {"n": "Chilena", "f": "Repostería / Hojaldre", "p": "Planta 2"}, {"n": "Cocada / Coco Rallado", "f": "Galletas / Especiales", "p": "Planta 2"}, {"n": "Dalmata", "f": "Pan Batido / Glaseados", "p": "Planta 1"}, {"n": "Domito Castillo", "f": "Pan Simple", "p": "Planta 2"}, {"n": "Dona Choco Maní", "f": "Tradicional / Levadura", "p": "Planta 2"}, {"n": "Dona Choco Coco", "f": "Tradicional / Levadura", "p": "Planta 2"}, {"n": "Dona Choco Pixie", "f": "Tradicional / Levadura", "p": "Planta 2"}, {"n": "Dona Chocolate", "f": "Tradicional / Levadura", "p": "Planta 2"}, {"n": "Dona Blanca Mani", "f": "Tradicional / Levadura", "p": "Planta 2"}, {"n": "Garrobo", "f": "Tradicional / Levadura", "p": "Planta 2"}, {"n": "Girasol", "f": "Pan Batido / Magdalenas", "p": "Planta 1"}, {"n": "Gusano", "f": "Tradicional / Levadura", "p": "Planta 2"}, {"n": "Hojita", "f": "Galletas / Especiales", "p": "Planta 2"}, {"n": "Honrada", "f": "Tradicional / Levadura", "p": "Planta 2"}, {"n": "Leche", "f": "Pan Batido / Magdalenas", "p": "Planta 1"}, {"n": "Magdalena Caramelo", "f": "Pan Batido / Magdalenas", "p": "Planta 1"}, {"n": "Magdalena Mixta", "f": "Pan Batido / Magdalenas", "p": "Planta 1"}, {"n": "Mapa", "f": "Pan Batido / Magdalenas", "p": "Planta 1"}, {"n": "Maria Luisa Mixta", "f": "Pan Batido / Magdalenas", "p": "Planta 1"}, {"n": "Maria Luisa Roja", "f": "Pan Batido / Magdalenas", "p": "Planta 1"}, {"n": "Marmoleada", "f": "Pan Batido / Magdalenas", "p": "Planta 1"}, {"n": "Marquezote Leche", "f": "Pan Batido / Marquesote", "p": "Planta 1"}, {"n": "Marquezote Triangular", "f": "Pan Batido / Marquesote", "p": "Planta 1"}, {"n": "Milhoja", "f": "Repostería / Hojaldre", "p": "Distribución"}, {"n": "Mimoso: Cachito, Triangulo y Pastelito", "f": "Tradicional / Especiales", "p": "Planta 2"}, {"n": "Novia", "f": "Tradicional / Levadura", "p": "Planta 2"}, {"n": "Nucita", "f": "Galletas / Especiales", "p": "Planta 2"}, {"n": "Pañuelo (turron)", "f": "Repostería / Hojaldre", "p": "Distribución"}, {"n": "Pascua", "f": "Tradicional / Levadura", "p": "Planta 2"}, {"n": "Pastel Media Luna", "f": "Tradicional / Levadura", "p": "Planta 2"}, {"n": "Pastel Mixto", "f": "Tradicional / Levadura", "p": "Planta 2"}, {"n": "Pastelón", "f": "Tradicional / Levadura", "p": "Planta 2"}, {"n": "Payasa", "f": "Pan Batido / Alemanas", "p": "Planta 2"}, {"n": "Pegadito", "f": "Tradicional / Levadura", "p": "Planta 2"}, {"n": "Peperecha Aguada", "f": "Tradicional / Levadura", "p": "Planta 2"}, {"n": "Peperecha Mixta", "f": "Tradicional / Levadura", "p": "Planta 2"}, {"n": "Peperecha Tostada", "f": "Tradicional / Levadura", "p": "Planta 2"}, {"n": "Pichardín", "f": "Tradicional / Especiales", "p": "Planta 2"}, {"n": "Pingüino", "f": "Pan Batido / Especialidades", "p": "Planta 1"}, {"n": "Poleada", "f": "Pan Batido / Especialidades", "p": "Planta 1"}, {"n": "Porosa Canela", "f": "Pan Batido / Especialidades", "p": "Planta 1"}, {"n": "Princessa", "f": "Pan Batido / Especialidades", "p": "Planta 1"}, {"n": "Quesadilla", "f": "Pan Batido / Especialidades", "p": "Planta 1"}, {"n": "Repostería Caramelo", "f": "Pan Batido / Repostería", "p": "Planta 1"}, {"n": "Repostería Mixta", "f": "Pan Batido / Repostería", "p": "Planta 1"}, {"n": "Seca", "f": "Tradicional / Levadura", "p": "Planta 2"}, {"n": "Semita Alta", "f": "Tradicional / Levadura", "p": "Planta 2"}, {"n": "Semita Pacha", "f": "Tradicional / Levadura", "p": "Planta 2"}, {"n": "Suspiro", "f": "Galletas / Especiales", "p": "Planta 2"}, {"n": "Viejita", "f": "Tradicional / Levadura", "p": "Planta 2"}, {"n": "Zapato", "f": "Pan Batido / Repostería", "p": "Planta 1"}, {"n": "Zapato Almendra", "f": "Pan Batido / Repostería", "p": "Planta 1"}];
+var items = [], sel = null, repT = null, despActual = null;
+
+function init(){
+  var d=new Date();
+  var dias=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+  var mes=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  document.getElementById("fhdr").textContent=dias[d.getDay()]+", "+d.getDate()+" de "+mes[d.getMonth()]+" "+d.getFullYear();
+  document.addEventListener("touchstart",function(e){
+    var pl=document.getElementById("plist");
+    var sr=document.getElementById("inp-srch");
+    if(pl&&!pl.contains(e.target)&&e.target!==sr) cerrarLista();
+  },{passive:true});
+}
+
+// buscar despacho en Google Sheets
+function buscarDespacho(){
+  var id=document.getElementById("desp-id").value.trim().toUpperCase();
+  if(!id){ toast("Ingresa el ID del despacho","er"); return; }
+  var wrap=document.getElementById("dbox-wrap");
+  wrap.innerHTML='<div style="padding:10px;text-align:center;color:#888;font-size:13px">Buscando...</div>';
+  fetch(SCRIPT_URL+"?action=getDespacho&id="+encodeURIComponent(id))
+    .then(function(r){return r.json();})
+    .then(function(data){
+      if(data.status==="ok"&&data.despacho){
+        despActual=data.despacho;
+        renderDbox(data.despacho);
+        document.getElementById("sec-productos").style.display="block";
+        document.getElementById("sec-lista").style.display="block";
+      } else {
+        wrap.innerHTML='<div style="padding:10px;color:#C0392B;font-size:13px;background:#FDEDEC;border-radius:8px">No se encontró el despacho con ese ID. Verifica e intenta de nuevo.</div>';
+        despActual=null;
+        document.getElementById("sec-productos").style.display="none";
+      }
+    })
+    .catch(function(){
+      // Si no hay conexión, permitir registro manual
+      despActual={id:id,planta:"Desconocida",encargado:"—",productos:[]};
+      wrap.innerHTML='<div style="padding:10px;color:#856404;font-size:13px;background:#FFF3CD;border-radius:8px">Sin conexión para verificar. Puedes registrar la recepción manualmente.</div>';
+      document.getElementById("sec-productos").style.display="block";
+      document.getElementById("sec-lista").style.display="block";
+    });
+}
+
+function renderDbox(d){
+  var wrap=document.getElementById("dbox-wrap");
+  var prodsHtml="";
+  if(d.productos&&d.productos.length){
+    prodsHtml='<div class="dbox-prods">';
+    for(var i=0;i<d.productos.length;i++){
+      var p=d.productos[i];
+      prodsHtml+='<div class="dp-item"><span class="dp-nom">'+p.nombre+'</span><span class="dp-cant">'+p.empaques+' emp.</span></div>';
+    }
+    prodsHtml+='</div>';
+  }
+  wrap.innerHTML='<div class="dbox" style="margin-bottom:12px">'+ 
+    '<div class="dbox-id">📦 Despacho: '+d.id+'</div>'+ 
+    '<div class="dbox-det">'+d.planta+' · Encargado: '+d.encargado+' · '+d.fecha+'</div>'+ 
+    prodsHtml+'</div>';
+}
+
+// buscar producto
+function onBuscar(q){
+  var pl=document.getElementById("plist");
+  if(!q){cerrarLista();return;}
+  var lista=CAT.filter(function(x){
+    return x.n.toLowerCase().indexOf(q.toLowerCase())>=0||x.f.toLowerCase().indexOf(q.toLowerCase())>=0;
+  });
+  if(!lista.length){pl.innerHTML='<div class="nores">Sin resultados</div>';pl.classList.add("on");return;}
+  var h="";
+  for(var i=0;i<lista.length;i++){
+    var p=lista[i];
+    var pc=p.p==="Planta 1"?"t1":p.p==="Planta 2"?"t2":"td";
+    h+='<div class="pi" data-i="'+i+'">'+
+       '<div class="pi-n">'+p.n+'</div>'+
+       '<div class="pi-d"><span class="tag '+pc+'">'+p.p+'</span>'+p.f+'</div></div>';
+  }
+  pl.innerHTML=h;
+  pl.classList.add("on");
+  var els=pl.querySelectorAll(".pi");
+  for(var j=0;j<els.length;j++){
+    (function(prod){
+      els[j].addEventListener("touchstart",function(e){e.preventDefault();elegir(prod);},{passive:false});
+      els[j].addEventListener("mousedown",function(e){e.preventDefault();elegir(prod);});
+    })(lista[j]);
+  }
+}
+function cerrarLista(){var pl=document.getElementById("plist");if(pl)pl.classList.remove("on");}
+function elegir(p){
+  sel=p;
+  document.getElementById("inp-srch").value=p.n;
+  cerrarLista();
+  var pc=p.p==="Planta 1"?"t1":p.p==="Planta 2"?"t2":"td";
+  document.getElementById("pnom").textContent=p.n;
+  document.getElementById("pdet").innerHTML='<span class="tag '+pc+'">'+p.p+'</span>'+p.f;
+  document.getElementById("pbox").classList.add("on");
+  document.getElementById("qty-recv").value=0;
+  document.getElementById("qty-devl").value=0;
+  document.getElementById("motivos").classList.remove("on");
+  ["m1","m2","m3","m4","m5"].forEach(function(id){document.getElementById(id).checked=false;});
+}
+
+function fixQty(id){
+  var el=document.getElementById("qty-"+id);
+  if(!el.value||parseInt(el.value)<0) el.value=0;
+}
+function chQty(id,d){
+  var el=document.getElementById("qty-"+id);
+  el.value=Math.max(0,(parseInt(el.value)||0)+d);
+  if(id==="devl") toggleMotivos();
+}
+function startRep(id,d,e){
+  if(e) e.preventDefault();
+  chQty(id,d);
+  repT=setInterval(function(){chQty(id,d);},130);
+}
+function stopRep(){clearInterval(repT);}
+function toggleMotivos(){
+  var devl=parseInt(document.getElementById("qty-devl").value)||0;
+  document.getElementById("motivos").classList.toggle("on",devl>0);
+}
+
+function agregarItem(){
+  if(!sel){toast("Selecciona un producto primero","er");return;}
+  var recv=parseInt(document.getElementById("qty-recv").value)||0;
+  var devl=parseInt(document.getElementById("qty-devl").value)||0;
+  if(recv===0&&devl===0){toast("Ingresa al menos una cantidad","er");return;}
+  var motivos=[];
+  var mlbls=["Producto dañado / roto","Problema de calidad","Producto incompleto","Producto incorrecto","Otro"];
+  for(var i=1;i<=5;i++){
+    if(document.getElementById("m"+i).checked) motivos.push(mlbls[i-1]);
+  }
+  var obs=document.getElementById("obs").value.trim();
+  var ex=null;
+  for(var i=0;i<items.length;i++){if(items[i].n===sel.n){ex=items[i];break;}}
+  if(ex){
+    ex.recv+=recv; ex.devl+=devl;
+    if(motivos.length) ex.motivos=motivos;
+    if(obs) ex.obs=obs;
+    toast("Actualizado: "+sel.n,"ok");
+  } else {
+    items.push({n:sel.n,f:sel.f,p:sel.p,recv:recv,devl:devl,motivos:motivos,obs:obs});
+    toast(sel.n+" agregado ✓","ok");
+  }
+  document.getElementById("inp-srch").value="";
+  document.getElementById("obs").value="";
+  document.getElementById("qty-recv").value=0;
+  document.getElementById("qty-devl").value=0;
+  document.getElementById("pbox").classList.remove("on");
+  document.getElementById("motivos").classList.remove("on");
+  ["m1","m2","m3","m4","m5"].forEach(function(id){document.getElementById(id).checked=false;});
+  sel=null;
+  renderItems();
+}
+
+function renderItems(){
+  var cont=document.getElementById("lista");
+  var res=document.getElementById("resumen");
+  document.getElementById("cnt").textContent=items.length;
+  if(!items.length){
+    cont.innerHTML='<div class="empty">Aún no hay productos.</div>';
+    res.classList.add("hide");return;
+  }
+  var h="";
+  for(var i=0;i<items.length;i++){
+    var it=items[i];
+    var pc=it.p==="Planta 1"?"t1":it.p==="Planta 2"?"t2":"td";
+    var motStr=it.motivos&&it.motivos.length?" · "+it.motivos.join(", "):"";
+    h+='<div class="item">'+ 
+       '<div class="iinfo">'+ 
+       '<div class="inom"><span class="tag '+pc+'">'+it.p+'</span>'+it.n+'</div>'+ 
+       '<div class="idet">'+it.f+(it.obs?" · "+it.obs:"")+motStr+'</div>'+ 
+       '<div class="icants">'+ 
+       '<span class="icant ic-recv">✅ '+it.recv+' recib.</span>'+ 
+       (it.devl>0?'<span class="icant ic-devl">🔴 '+it.devl+' devuel.</span>':"")+
+       '</div></div>'+ 
+       '<button class="rm" onclick="quitar('+i+')">×</button></div>';
+  }
+  cont.innerHTML=h;
+  var tRecv=0,tDevl=0;
+  for(var i=0;i<items.length;i++){tRecv+=items[i].recv;tDevl+=items[i].devl;}
+  document.getElementById("r-id").textContent=document.getElementById("desp-id").value||"—";
+  document.getElementById("r-p").textContent=items.length;
+  document.getElementById("r-recv").textContent=tRecv;
+  document.getElementById("r-devl").textContent=tDevl;
+  document.getElementById("r-enc").textContent=document.getElementById("enc").value||"—";
+  document.getElementById("r-mot").textContent=document.getElementById("motorista").value||"—";
+  res.classList.remove("hide");
+}
+function quitar(i){items.splice(i,1);renderItems();}
+
+function enviar(){
+  if(!items.length){toast("Agrega al menos un producto","er");return;}
+  var enc=document.getElementById("enc").value.trim();
+  if(!enc){toast("Ingresa el nombre del encargado","er");return;}
+  var mot=document.getElementById("motorista").value.trim();
+  if(!mot){toast("Ingresa el nombre del motorista","er");return;}
+  var despId=document.getElementById("desp-id").value.trim().toUpperCase();
+  var d=new Date();
+  var fecha=d.getDate().toString().padStart(2,"0")+"/"+(d.getMonth()+1).toString().padStart(2,"0")+"/"+d.getFullYear();
+  var tRecv=0,tDevl=0;
+  for(var i=0;i<items.length;i++){tRecv+=items[i].recv;tDevl+=items[i].devl;}
+  var payload=JSON.stringify({
+    tipo:"recepcion",
+    despId:despId,
+    encargado:enc,
+    motorista:mot,
+    fecha:fecha,
+    items:items.map(function(it){
+      return {nombre:it.n,familia:it.f,planta:it.p,
+              recv:it.recv,devl:it.devl,
+              motivos:it.motivos.join("; "),obs:it.obs||""};
+    })
+  });
+  document.getElementById("ov").classList.add("on");
+  document.getElementById("btn-send").disabled=true;
+  function mostrarExito(){
+    var recId="REC-"+d.getFullYear()+(d.getMonth()<9?"0":"")+(d.getMonth()+1)+(d.getDate()<10?"0":"")+d.getDate()+"-"+String(Math.floor(Math.random()*999)+1).padStart(3,"0");
+    document.getElementById("ov").classList.remove("on");
+    document.getElementById("main-frm").classList.add("hide");
+    document.getElementById("ok-card").classList.add("on");
+    document.getElementById("ok-msg").innerHTML=
+      "<b>"+items.length+" productos · "+tRecv+" recibidos · "+tDevl+" devueltos</b><br>"+
+      enc+" · Motorista: "+mot+"<br>Despacho: "+despId+"<br>ID: <b>"+recId+"</b>";
+    items=[];
+  }
+  var xhr=new XMLHttpRequest();
+  xhr.open("POST",SCRIPT_URL,true);
+  xhr.setRequestHeader("Content-Type","text/plain");
+  xhr.onreadystatechange=function(){if(xhr.readyState===4) mostrarExito();};
+  xhr.onerror=function(){mostrarExito();};
+  xhr.send(payload);
+}
+
+function nuevoRegistro(){
+  items=[];
+  despActual=null;
+  document.getElementById("main-frm").classList.remove("hide");
+  document.getElementById("ok-card").classList.remove("on");
+  document.getElementById("btn-send").disabled=false;
+  document.getElementById("desp-id").value="";
+  document.getElementById("dbox-wrap").innerHTML="";
+  document.getElementById("sec-productos").style.display="none";
+  document.getElementById("sec-lista").style.display="none";
+  renderItems();
+}
+
+function toast(m,t){
+  var el=document.getElementById("tst");
+  el.textContent=m;el.className="tst on "+(t||"");
+  clearTimeout(el._t);
+  el._t=setTimeout(function(){el.classList.remove("on");},2600);
+}
+
+init();
+</script>
+</body>
+</html>
